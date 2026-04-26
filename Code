@@ -1,1 +1,61 @@
+import json
+import urllib.request
 
+POKEMON_URL = "https://pokeapi.co/api/v2/pokemon/"
+SPECIES_URL = "https://pokeapi.co/api/v2/pokemon-species/"
+
+def fetch_json(url):
+    try:
+        request = urllib.request.Request(
+            url,
+            headers={"User-Agent": "Mozilla/5.0"}
+        )
+        with urllib.request.urlopen(request) as response:
+            return json.loads(response.read())
+    except:
+        return None
+
+def get_description(species_data):
+    if species_data is None:
+        return "No description available."
+
+    for entry in species_data.get("flavor_text_entries", []):
+        if entry["language"]["name"] == "en":
+            return entry["flavor_text"].replace("\n", " ").replace("\f", " ")
+    return "No description available."
+
+def display_pokemon(name):
+    pokemon_data = fetch_json(POKEMON_URL + name)
+    species_data = fetch_json(SPECIES_URL + name)
+
+    if pokemon_data is None:
+        print(f"\n{name.title()} not found.")
+        return
+
+    types = [t["type"]["name"].title() for t in pokemon_data["types"]]
+    description = get_description(species_data)
+
+    print("\n==============================")
+    print(f"Name: {pokemon_data['name'].title()}")
+    print(f"Pokedex #: {pokemon_data['id']}")
+    print(f"Height: {pokemon_data['height']}")
+    print(f"Weight: {pokemon_data['weight']}")
+    print(f"Type(s): {', '.join(types)}")
+    print(f"Description: {description}")
+
+def main():
+    print("Pokédex Program")
+    print("Enter 5 Pokémon names\n")
+
+    pokemon_list = []
+    for i in range(1, 6):
+        name = input(f"Pokémon {i}: ").strip().lower()
+        pokemon_list.append(name)
+
+    for pokemon in pokemon_list:
+        display_pokemon(pokemon)
+
+    print("\nProgram complete.")
+
+if __name__ == "__main__":
+    main()
